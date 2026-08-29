@@ -4,8 +4,6 @@
  */
 
 import React, { ReactNode } from 'react';
-import { ExceptionReportDialog } from './ExceptionReportDialog';
-import { createExceptionReportDraft } from '../infrastructure/support/exceptionReporting';
 
 interface Props {
   children: ReactNode;
@@ -15,17 +13,16 @@ interface Props {
 interface State {
   hasError: boolean;
   error?: Error;
-  reportOpen: boolean;
 }
 
 export class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = { hasError: false, reportOpen: false };
+    this.state = { hasError: false };
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error, reportOpen: false };
+    return { hasError: true, error };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
@@ -33,66 +30,34 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   handleReset = () => {
-    this.setState({ hasError: false, error: undefined, reportOpen: false });
+    this.setState({ hasError: false, error: undefined });
   };
 
   render() {
     if (this.state.hasError) {
       return (
         this.props.fallback || (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              minHeight: '400px',
-              padding: '2rem',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              style={{
-                maxWidth: '500px',
-                animation: 'slideInUp 0.4s ease-out',
-              }}
-            >
-              <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
-              <h2
-                style={{
-                  fontSize: '1.5rem',
-                  fontWeight: 600,
-                  marginBottom: '0.5rem',
-                  color: 'var(--color-text-primary)',
-                }}
-              >
-                Something went wrong
-              </h2>
-              <p
-                style={{
-                  color: 'var(--color-text-secondary)',
-                  marginBottom: '2rem',
-                }}
-              >
-                We encountered an unexpected error. Try refreshing the page or contact support if
-                the problem persists.
+          <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+            <div className="max-w-md">
+              <div className="text-4xl mb-4">⚠️</div>
+              <h2 className="text-xl font-semibold mb-2 text-slate-900">Something went wrong</h2>
+              <p className="text-slate-600 mb-6 text-sm">
+                We encountered an unexpected error. Try refreshing the page.
               </p>
-              <button
-                onClick={this.handleReset}
-                className="primary-button"
-                style={{
-                  marginRight: '1rem',
-                }}
-              >
-                Try Again
-              </button>
-              <button
-                onClick={() => this.setState({ reportOpen: true })}
-                className="secondary-button"
-              >
-                Send report to Support
-              </button>
-              <button onClick={() => (window.location.href = '/')} className="secondary-button">Back to Home</button>
-              {this.state.reportOpen && this.state.error ? <ExceptionReportDialog draft={createExceptionReportDraft(this.state.error)} onClose={() => this.setState({ reportOpen: false })} /> : null}
+              <div className="flex justify-center gap-3">
+                <button
+                  onClick={this.handleReset}
+                  className="px-4 py-2 text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg shadow-sm"
+                >
+                  Try Again
+                </button>
+                <button
+                  onClick={() => (window.location.href = '/')}
+                  className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg"
+                >
+                  Back to Contacts
+                </button>
+              </div>
             </div>
           </div>
         )
@@ -102,3 +67,4 @@ export class ErrorBoundary extends React.Component<Props, State> {
     return this.props.children;
   }
 }
+
