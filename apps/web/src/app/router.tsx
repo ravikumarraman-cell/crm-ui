@@ -14,7 +14,8 @@ import { listQueryOptions, listTasksQueryOptions, dashboardQueryOptions, activit
 import { trackGrowthEvent } from '../infrastructure/analytics/growthTelemetry';
 
 const page = <T extends Record<string, ComponentType<any>>>(load: () => Promise<T>, name: keyof T) => lazy(async () => ({ default: (await load())[name] }));
-const ActivityPage = page(() => import('../pages/ActivityPage'), 'ActivityPage'); const DashboardPage = page(() => import('../pages/DashboardPage'), 'DashboardPage'); const ListDetailPage = page(() => import('../pages/ListDetailPage'), 'ListDetailPage'); const ListsPage = page(() => import('../pages/ListsPage'), 'ListsPage'); const TasksPage = page(() => import('../pages/TasksPage'), 'TasksPage'); const CompletedPage = page(() => import('../pages/CompletedPage'), 'CompletedPage'); const ProgressPage = page(() => import('../pages/ProgressPage'), 'ProgressPage'); const SearchPage = page(() => import('../pages/SearchPage'), 'SearchPage'); const SettingsPage = page(() => import('../pages/SettingsPage'), 'SettingsPage'); const SupportPage = page(() => import('../pages/SupportPage'), 'SupportPage'); const PrivacyPage = page(() => import('../pages/PrivacyPage'), 'PrivacyPage'); const AuthCallbackPage = page(() => import('../pages/AuthCallbackPage'), 'AuthCallbackPage'); const SignInPage = page(() => import('../pages/SignInPage'), 'SignInPage'); const TaskFocusPage = page(() => import('../pages/TaskFocusPage'), 'TaskFocusPage'); const SharedWithMePage = page(() => import('../pages/SharedWithMePage'), 'SharedWithMePage'); const SharedByMePage = page(() => import('../pages/SharedByMePage'), 'SharedByMePage'); const AcceptSharePage = page(() => import('../pages/AcceptSharePage'), 'AcceptSharePage'); const SampleWorkspacePage = page(() => import('../pages/SampleWorkspacePage'), 'SampleWorkspacePage');
+const ActivityPage = page(() => import('../pages/ActivityPage'), 'ActivityPage'); const ListDetailPage = page(() => import('../pages/ListDetailPage'), 'ListDetailPage'); const ListsPage = page(() => import('../pages/ListsPage'), 'ListsPage'); const TasksPage = page(() => import('../pages/TasksPage'), 'TasksPage'); const CompletedPage = page(() => import('../pages/CompletedPage'), 'CompletedPage'); const ProgressPage = page(() => import('../pages/ProgressPage'), 'ProgressPage'); const SearchPage = page(() => import('../pages/SearchPage'), 'SearchPage'); const SettingsPage = page(() => import('../pages/SettingsPage'), 'SettingsPage'); const SupportPage = page(() => import('../pages/SupportPage'), 'SupportPage'); const PrivacyPage = page(() => import('../pages/PrivacyPage'), 'PrivacyPage'); const AuthCallbackPage = page(() => import('../pages/AuthCallbackPage'), 'AuthCallbackPage'); const SignInPage = page(() => import('../pages/SignInPage'), 'SignInPage'); const TaskFocusPage = page(() => import('../pages/TaskFocusPage'), 'TaskFocusPage'); const SharedWithMePage = page(() => import('../pages/SharedWithMePage'), 'SharedWithMePage'); const SharedByMePage = page(() => import('../pages/SharedByMePage'), 'SharedByMePage'); const AcceptSharePage = page(() => import('../pages/AcceptSharePage'), 'AcceptSharePage'); const SampleWorkspacePage = page(() => import('../pages/SampleWorkspacePage'), 'SampleWorkspacePage');
+const CrmContactsPage = page(() => import('../pages/CrmContactsPage'), 'CrmContactsPage');
 const PuckEditorPage = page(() => import('../pages/PuckEditorPage'), 'PuckEditorPage');
 const ExecutionPage = page(() => import('../pages/ExecutionPage'), 'ExecutionPage');
 const CapturePage = page(() => import('../pages/CapturePage'), 'CapturePage');
@@ -28,16 +29,16 @@ const rootRoute = createRootRouteWithContext<{
 
 function RootLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  // Keep the brand atmosphere for spacious overview moments. Dense task work
-  // stays visually quiet so task controls and text retain full attention.
-  const showBrandAtmosphere = pathname === '/' || pathname === '/lists-overview' || pathname === '/shared-with-me' || pathname === '/shared-by-me' || pathname === '/auth/callback' || pathname === '/sign-in' || pathname === '/share/accept' || pathname === '/sample';
+  const showBrandAtmosphere = pathname === '/lists-overview' || pathname === '/shared-with-me' || pathname === '/shared-by-me' || pathname === '/auth/callback' || pathname === '/sign-in' || pathname === '/share/accept' || pathname === '/sample';
   useEffect(() => {
-    if (pathname === '/') trackGrowthEvent('landing_viewed', { surface: 'workspace' });
+    if (pathname === '/') trackGrowthEvent('landing_viewed', { surface: 'crm_contacts' });
     if (pathname === '/sample') trackGrowthEvent('demo_started', { surface: 'sample_workspace' });
   }, [pathname]);
-  // OAuth callbacks are deliberately free of navigation chrome so the person
-  // sees one unambiguous completion state while the session is exchanged.
-  if (pathname === '/auth/callback' || pathname === '/sign-in' || pathname === '/share/accept' || pathname === '/sample') return <>{showBrandAtmosphere ? <BackgroundWatermark /> : null}<Outlet /></>;
+
+  // Full-screen custom layout for CRM pages & standalone auth routes
+  if (pathname === '/' || pathname === '/contacts' || pathname === '/auth/callback' || pathname === '/sign-in' || pathname === '/share/accept' || pathname === '/sample') {
+    return <>{showBrandAtmosphere ? <BackgroundWatermark /> : null}<Outlet /></>;
+  }
   return <>
     {showBrandAtmosphere ? <BackgroundWatermark /> : null}
     <AppShell navItems={appServices.registry.getNavItems()}>
@@ -49,13 +50,13 @@ function RootLayout() {
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  loader: () => {
-    // Navigation must be allowed to commit its lightweight fallback immediately.
-    // React Query fills the destination in the background instead of making the
-    // originating link's interaction wait for a round trip.
-    void appServices.queryClient.prefetchQuery(dashboardQueryOptions(appServices.repository));
-  },
-  component: DashboardRoute,
+  component: () => <Lazy><CrmContactsPage /></Lazy>,
+});
+
+const contactsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'contacts',
+  component: () => <Lazy><CrmContactsPage /></Lazy>,
 });
 
 const listRoute = createRoute({
@@ -172,6 +173,7 @@ const acceptShareRoute = createRoute({ getParentRoute: () => rootRoute, path: 's
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
+  contactsRoute,
   listRoute,
   taskFocusRoute,
   searchRoute,
@@ -202,10 +204,6 @@ export const router = createRouter({
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 5_000,
 });
-
-function DashboardRoute() {
-  return <Lazy><DashboardPage /></Lazy>;
-}
 
 function ListDetailRoute() {
   const params = useParams({ strict: false }) as { listId?: string };

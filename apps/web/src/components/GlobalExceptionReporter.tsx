@@ -15,7 +15,9 @@ export function GlobalExceptionReporter() {
   useEffect(() => {
     const capture = (reason: unknown, source: ExceptionReportDraft['source']) => {
       if (isModuleVersionMismatch(reason)) return;
-      setDraft((current) => current ?? createExceptionReportDraft(reason, source));
+      setTimeout(() => {
+        setDraft((current) => current ?? createExceptionReportDraft(reason, source));
+      }, 0);
     };
     const onError = (event: ErrorEvent) => capture(event.error ?? event.message, 'window');
     const onUnhandledRejection = (event: PromiseRejectionEvent) => capture(event.reason, 'promise');

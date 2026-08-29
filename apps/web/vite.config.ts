@@ -43,6 +43,7 @@ function manualChunks(moduleId: string) {
 export default defineConfig({
   plugins: [react()],
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       'posthog-js': posthogResolved,
     },
