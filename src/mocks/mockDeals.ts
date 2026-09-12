@@ -1,0 +1,58 @@
+import { Deal } from '../types';
+
+export const INITIAL_DEALS: Deal[] = [
+  {
+    id: 'deal-1',
+    title: 'University Campus Enterprise Portal',
+    company: 'Nithyananda University',
+    amount: 145000,
+    stage: 'Qualified to Buy',
+    closeDate: '2026-10-15',
+    owner: 'Sales Lead',
+  },
+  {
+    id: 'deal-2',
+    title: 'Global Computing Curriculum License',
+    company: 'Computing Institute',
+    amount: 85000,
+    stage: 'Presentation Scheduled',
+    closeDate: '2026-09-30',
+    owner: 'Admissions Lead',
+  },
+  {
+    id: 'deal-3',
+    title: 'Enterprise CRM Cloud Expansion',
+    company: 'TechCorp Global',
+    amount: 320000,
+    stage: 'Decision Maker Bought-In',
+    closeDate: '2026-11-01',
+    owner: 'Account Director',
+  },
+  {
+    id: 'deal-4',
+    title: 'Biotech Research Knowledge Base',
+    company: 'BrightMind Labs',
+    amount: 48000,
+    stage: 'Contract Sent',
+    closeDate: '2026-09-20',
+    owner: 'Technical Advisor',
+  },
+  {
+    id: 'deal-5',
+    title: 'Annual Enterprise SaaS Agreement',
+    company: 'Enterprise Corp',
+    amount: 210000,
+    stage: 'Closed Won',
+    closeDate: '2026-08-30',
+    owner: 'VP Operations',
+  },
+  {
+    id: 'deal-6',
+    title: 'IT Infrastructure Renewal',
+    company: 'Apex Solutions',
+    amount: 62000,
+    stage: 'Qualified to Buy',
+    closeDate: '2026-10-25',
+    owner: 'Account Executive',
+  },
+];

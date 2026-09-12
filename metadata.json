@@ -1,0 +1,6 @@
+{
+  "name": "eCitizen CRM",
+  "description": "Customer Relationship Management module for eCitizen",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
